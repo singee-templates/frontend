@@ -3,6 +3,8 @@
     "src/**/*.ts",
     "src/**/*.tsx",
     "vite.config.ts",
+    "playwright.config.ts",
+    "tests/**/*.ts",
     "vitest.config.ts",
     "vitest.browser.setup.ts",
     "postcss.config.ts"

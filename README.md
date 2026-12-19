@@ -108,18 +108,21 @@ const secretKey = process.env.SECRET_KEY;
 
 ## 📦 Available Scripts
 
-| Script              | Description                           |
-| ------------------- | ------------------------------------- |
-| `pnpm dev`          | Start development server on port 3000 |
-| `pnpm build`        | Build for production                  |
-| `pnpm preview`      | Preview production build              |
-| `pnpm test`         | Run all tests (unit + browser)        |
-| `pnpm test --watch` | Run tests in watch mode               |
-| `pnpm test:unit`    | Run unit tests (Node environment)     |
-| `pnpm test:browser` | Run Browser Mode component tests      |
-| `pnpm lint`         | Run Oxlint                            |
-| `pnpm format`       | Format code with Oxfmt and Oxlint     |
-| `pnpm check:types`  | Type check with TypeScript            |
+| Script               | Description                                     |
+| -------------------- | ----------------------------------------------- |
+| `pnpm dev`           | Start development server on port 3000           |
+| `pnpm build`         | Build for production                            |
+| `pnpm preview`       | Preview production build                        |
+| `pnpm build:pages`   | Build the SSR application for Cloudflare Pages  |
+| `pnpm preview:pages` | Serve the Pages build locally with Wrangler     |
+| `pnpm test:pages`    | Build and run the Pages smoke tests in Chromium |
+| `pnpm test`          | Run all tests (unit + browser)                  |
+| `pnpm test --watch`  | Run tests in watch mode                         |
+| `pnpm test:unit`     | Run unit tests (Node environment)               |
+| `pnpm test:browser`  | Run Browser Mode component tests                |
+| `pnpm lint`          | Run Oxlint                                      |
+| `pnpm format`        | Format code with Oxfmt and Oxlint               |
+| `pnpm check:types`   | Type check with TypeScript                      |
 
 ## 🛠️ Development
 
@@ -225,15 +228,55 @@ pnpm exec playwright install chromium
 
 ## 🚀 Deployment
 
-### Build for Production
+### Node.js and Docker
+
+Run `pnpm build` and `pnpm preview` for the default Node.js server in
+`.output/`. The Dockerfile explicitly selects Nitro's `node_server` preset.
+See the [TanStack Start hosting guide](https://tanstack.com/start/latest/docs/framework/react/guide/hosting) for other targets.
+
+### Cloudflare Pages with SSR
+
+`pnpm build:pages` selects Nitro's `cloudflare_pages` preset using Vite's
+`pages` mode. Set build-time variables in the build environment or
+`.env.pages.local`. Only expose public values through `VITE_*`. The demo needs
+no database, secrets or Cloudflare bindings.
 
 ```bash
-pnpm build
+pnpm install --frozen-lockfile
+pnpm build:pages
+pnpm preview:pages --port 8788
 ```
 
-### Deploy
+Open http://127.0.0.1:8788. Stop the preview before running `pnpm test:pages`,
+which builds and starts its own local preview on that port. Install Chromium
+once with `pnpm exec playwright install chromium`. No Cloudflare login is needed.
 
-Please see the official [Hosting](https://tanstack.com/start/latest/docs/framework/react/guide/hosting) documentation of tanstack-start.
+#### Configure your own Pages project
+
+- For Git integration, select the repository root, framework preset **None**,
+  build command `pnpm build:pages`, and output directory `dist`. Use Node.js 24
+  and pnpm 10.32.1. Choose the production branch explicitly (`master` here)
+  and review automatic deployment settings before connecting the repository.
+- For both preview and production, set the Pages Functions compatibility date
+  to `2026-09-01` and enable `nodejs_compat` to match local preview.
+- Deploy the entire `dist/` directory. In [Pages advanced mode](https://developers.cloudflare.com/pages/functions/advanced-mode/),
+  `_worker.js/index.js` serves SSR and `_routes.json` lets static files bypass
+  the function. Leave SPA fallbacks disabled so missing URLs return HTTP 404.
+
+For [Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/),
+build locally and authenticate Wrangler for the intended account. Set
+`PAGES_PROJECT` to your existing project and `PREVIEW_BRANCH` to a branch
+**different from its production branch**. The following command uploads a
+preview when those values are set correctly:
+
+```bash
+pnpm exec wrangler pages deploy dist \
+  --project-name "${PAGES_PROJECT:?Set the target Pages project}" \
+  --branch "${PREVIEW_BRANCH:?Set a non-production branch}"
+```
+
+Only select the production branch for an intentional release. The template
+does not generate a project name, store credentials or deploy from GitHub Actions.
 
 ## 🤖 AI Development
 
