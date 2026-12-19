@@ -42,3 +42,7 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+      - name: Test Cloudflare Pages locally
+        if: matrix.node-version == '24.x'
+        run: pnpm test:pages

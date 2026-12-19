@@ -16,6 +16,8 @@ dist-ssr
 # Environment files
 .env
 .env.*
+.dev.vars*
+.acceptances
 
 # Git
 .git

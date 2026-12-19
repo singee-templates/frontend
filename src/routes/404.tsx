@@ -1,10 +1,7 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { NotFoundElement } from '~components/system/not-found.tsx';
+import { createFileRoute, notFound } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/404')({
-  component: RouteComponent,
+  loader: () => {
+    throw notFound();
+  },
 });
-
-function RouteComponent() {
-  return <NotFoundElement />;
-}

@@ -9,10 +9,13 @@
   "scripts": {
     "dev": "vite dev --port 3000",
     "build": "vite build",
+    "build:pages": "vite build --mode pages",
     "preview": "node .output/server/index.mjs",
+    "preview:pages": "wrangler pages dev dist --ip 127.0.0.1 --compatibility-date=2026-09-01 --compatibility-flags=nodejs_compat",
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
     "test:browser": "vitest run --project browser",
+    "test:pages": "pnpm build:pages && playwright test",
     "lint": "oxlint .",
     "format": "oxfmt --write . && oxlint . --fix && oxfmt --write . && oxlint .",
     "check:types": "tsc --noEmit"
@@ -69,6 +72,7 @@
     "vite": "^8.3.0",
     "vitest": "^5.0.1",
     "vitest-browser-react": "^2.3.0",
-    "web-vitals": "^6.2.2"
+    "web-vitals": "^6.2.2",
+    "wrangler": "4.172.0"
   }
 }
