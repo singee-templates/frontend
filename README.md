@@ -251,55 +251,33 @@ Open http://127.0.0.1:8788. Stop the preview before running `pnpm test:pages`,
 which builds and starts its own local preview on that port. Install Chromium
 once with `pnpm exec playwright install chromium`. No Cloudflare login is needed.
 
-#### Configure your own Pages project
+#### Deploy with Cloudflare Pages Git integration
 
-- For Git integration, select the repository root, framework preset **None**,
-  build command `pnpm build:pages`, and output directory `dist`. Use Node.js 24
-  and pnpm 10.32.1. Choose the production branch explicitly (`master` here)
-  and review automatic deployment settings before connecting the repository.
-- For both preview and production, set the Pages Functions compatibility date
-  to `2026-09-01` and enable `nodejs_compat` to match local preview.
-- Deploy the entire `dist/` directory. In [Pages advanced mode](https://developers.cloudflare.com/pages/functions/advanced-mode/),
-  `_worker.js/index.js` serves SSR and `_routes.json` lets static files bypass
-  the function. Leave SPA fallbacks disabled so missing URLs return HTTP 404.
+Connect your repository to [Cloudflare Pages](https://developers.cloudflare.com/pages/get-started/git-integration/).
+Pages installs dependencies, builds the app and deploys it directly from Git.
+GitHub Actions runs checks independently. No Cloudflare credentials are needed in GitHub.
 
-For [Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/),
-build locally and authenticate Wrangler for the intended account. Set
-`PAGES_PROJECT` to your existing project and `PREVIEW_BRANCH` to a branch
-**different from its production branch**. The following command uploads a
-preview when those values are set correctly:
+| Pages setting                | Value                                     |
+| ---------------------------- | ----------------------------------------- |
+| Production branch            | `master` for this repository              |
+| Root directory               | Repository root (leave blank)             |
+| Framework preset             | None                                      |
+| Build command                | `pnpm build:pages`                        |
+| Build output directory       | `dist`                                    |
+| Build environment variables  | `NODE_VERSION=24`, `PNPM_VERSION=10.32.1` |
+| Functions compatibility date | `2026-09-01`                              |
+| Functions compatibility flag | `nodejs_compat`                           |
 
-```bash
-pnpm exec wrangler pages deploy dist \
-  --project-name "${PAGES_PROJECT:?Set the target Pages project}" \
-  --branch "${PREVIEW_BRANCH:?Set a non-production branch}"
-```
+Apply the build variables and Functions settings to both production and preview.
+Review the [branch deployment controls](https://developers.cloudflare.com/pages/configuration/branch-build-controls/)
+before enabling automatic deployments. **Save and Deploy** starts the first build.
+With automatic deployments enabled, pushes to the production branch update the
+live site. Other enabled branches receive preview deployments.
 
-Only select the production branch for an intentional release.
-
-#### Deploy from GitHub Actions
-
-Use the manual **Deploy to Cloudflare Pages** workflow with an existing
-Direct Upload project. Set its production branch to the GitHub default branch
-(`master` here) and configure Pages Functions as described above. A different
-production branch will turn the upload into a preview. Avoid enabling a second
-automatic deployment through Cloudflare Git integration.
-
-In **Settings → Environments → production**, restrict deployments to the
-default branch and add the following settings:
-
-| Type     | Name                       | Value                                                              |
-| -------- | -------------------------- | ------------------------------------------------------------------ |
-| Variable | `CLOUDFLARE_PAGES_PROJECT` | Exact Pages project name                                           |
-| Secret   | `CLOUDFLARE_ACCOUNT_ID`    | ID of the account that owns the project                            |
-| Secret   | `CLOUDFLARE_API_TOKEN`     | Token scoped to that account with Cloudflare Pages Edit permission |
-
-Once the workflow is on the default branch, open **Actions → Deploy to
-Cloudflare Pages → Run workflow**. Select the default branch and enter the
-project name to confirm. The workflow runs `pnpm test:pages` and uploads that
-same `dist/` directory with the pinned Wrangler CLI. Only the upload step
-receives the Cloudflare credentials. Pushes and pull requests do not trigger
-this workflow.
+Nitro generates a [Pages advanced mode](https://developers.cloudflare.com/pages/functions/advanced-mode/)
+entry point at `dist/_worker.js/index.js` for SSR. The generated `dist/_routes.json`
+lets static files bypass the function. Keep both files in the output and avoid
+a catch-all SPA redirect so unknown URLs return HTTP 404.
 
 ## 🤖 AI Development
 
