@@ -275,8 +275,31 @@ pnpm exec wrangler pages deploy dist \
   --branch "${PREVIEW_BRANCH:?Set a non-production branch}"
 ```
 
-Only select the production branch for an intentional release. The template
-does not generate a project name, store credentials or deploy from GitHub Actions.
+Only select the production branch for an intentional release.
+
+#### Deploy from GitHub Actions
+
+Use the manual **Deploy to Cloudflare Pages** workflow with an existing
+Direct Upload project. Set its production branch to the GitHub default branch
+(`master` here) and configure Pages Functions as described above. A different
+production branch will turn the upload into a preview. Avoid enabling a second
+automatic deployment through Cloudflare Git integration.
+
+In **Settings → Environments → production**, restrict deployments to the
+default branch and add the following settings:
+
+| Type     | Name                       | Value                                                              |
+| -------- | -------------------------- | ------------------------------------------------------------------ |
+| Variable | `CLOUDFLARE_PAGES_PROJECT` | Exact Pages project name                                           |
+| Secret   | `CLOUDFLARE_ACCOUNT_ID`    | ID of the account that owns the project                            |
+| Secret   | `CLOUDFLARE_API_TOKEN`     | Token scoped to that account with Cloudflare Pages Edit permission |
+
+Once the workflow is on the default branch, open **Actions → Deploy to
+Cloudflare Pages → Run workflow**. Select the default branch and enter the
+project name to confirm. The workflow runs `pnpm test:pages` and uploads that
+same `dist/` directory with the pinned Wrangler CLI. Only the upload step
+receives the Cloudflare credentials. Pushes and pull requests do not trigger
+this workflow.
 
 ## 🤖 AI Development
 
